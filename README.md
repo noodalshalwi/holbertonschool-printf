@@ -6,7 +6,7 @@
 
 ---
 
-## 📖 Table of Contents
+## Table of Contents
 
 - [About the Project](#-about-the-project)
 - [Supported Conversion Specifiers](#-supported-conversion-specifiers)
@@ -22,7 +22,7 @@
 
 ---
 
-## 📌 About the Project
+## About the Project
 
 The `_printf` function is a re-implementation of the C standard library
 `printf` function. It parses a format string, reads variadic arguments
@@ -41,7 +41,7 @@ variables, and limits each source file to a maximum of 5 functions.
 
 ---
 
-## ✅ Supported Conversion Specifiers
+## Supported Conversion Specifiers
 
 | Specifier | Description                              | Example                          |
 |-----------|------------------------------------------|----------------------------------|
@@ -57,7 +57,7 @@ variables, and limits each source file to a maximum of 5 functions.
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 holbertonschool-printf/
@@ -75,7 +75,7 @@ holbertonschool-printf/
 
 ---
 
-## ⚙️ Requirements
+## Requirements
 
 | Requirement        | Value                                            |
 |--------------------|--------------------------------------------------|
@@ -90,7 +90,7 @@ holbertonschool-printf/
 
 ---
 
-## 🛠️ Compilation
+##  Compilation
 
 Compile all source files together:
 
@@ -110,7 +110,7 @@ gcc -Wall -Werror -Wextra -pedantic -std=gnu89 -Wno-format *.c tests/main.c -o p
 
 ---
 
-## 🚀 Usage
+## Usage
 
 Include the header in your C file and call `_printf` like the standard
 `printf`:
@@ -150,7 +150,7 @@ terminating null byte. It returns `-1` if:
 
 ---
 
-## 🧠 How It Works
+## How It Works
 
 ### High-Level Flow
 
@@ -191,41 +191,10 @@ _printf(format, ...)
 | Printing `%` + unknown char for unknown specifiers | Safe, predictable fallback when behavior is undefined by the spec. |
 | No `malloc` usage | Not needed since output is streamed character by character. |
 
----
-
-## 🧪 Testing
-
-A comparison test file is available in `tests/main.c`. It runs `_printf`
-and `printf` side by side and compares their return values.
-
-Run it with:
-
-```bash
-gcc -Wall -Werror -Wextra -pedantic -std=gnu89 -Wno-format *.c tests/main.c -o printf
-./printf
-```
-
-### Edge Cases Covered
-
-- Simple strings with no specifiers.
-- `%c`, `%s`, `%%`, `%d`, `%i` individually.
-- Multiple specifiers in one call.
-- Negative numbers, zero, `INT_MAX`, `INT_MIN`.
-- `%s` with `NULL`.
-- `format == NULL`.
-- Trailing `%` at end of string.
-- Unknown specifier like `%q`.
-
-### Style Checks
-
-```bash
-betty-style.pl *.c *.h
-betty-doc.pl *.c *.h
-```
 
 ---
 
-## 🔀 Flowchart
+##  Flowchart
 
 ```text
           ┌────────────────────────┐
@@ -275,18 +244,10 @@ betty-doc.pl *.c *.h
               └─────────────────┘
 ```
 
----
-
-## 👥 Authors
-
-- **[Your Name 1]** — [GitHub profile](https://github.com/your-username)
-- **[Your Name 2]** — [GitHub profile](https://github.com/your-username)
-
-> This is a **group project** for Holberton School. One repository per group.
 
 ---
 
-## 🙏 Acknowledgments
+##  Acknowledgments
 
 - **Holberton School** for the project specification and learning framework.
 - **Professor Don Colton** for the *Secrets of "printf"* paper, which
@@ -295,7 +256,7 @@ betty-doc.pl *.c *.h
 
 ---
 
-## 📜 License
+##  License
 
 This project is for **educational purposes only**, as part of the
 Holberton School curriculum. Not intended for production use.
