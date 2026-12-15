@@ -2,112 +2,131 @@
 
 ## 1. Introduction
 
-For this task, I reviewed the `printf` project using AI to help me understand and analyze the code.
+For this task, I reviewed the Holberton School `printf` project with the help of AI.
 
-My focus area was **Memory Management & Ownership**.
+My selected focus area was **Memory Management & Ownership**.
 
-The goal was to understand how the project handles memory, how pointers are used, and whether there are any possible memory-related problems.
+I wanted to understand how the project uses pointers, how it handles memory, and whether there are any possible memory-related problems.
 
-I did not make changes to the original source code. My task was to review it and evaluate the AI's feedback.
+My role in this task was to analyze and review the existing code. I did not write or modify the original implementation.
 
 ## 2. Scope of Review
 
-I focused on the following points:
+I reviewed the following source files:
+
+- `_printf.c`
+- `print_string.c`
+- `print_int.c`
+- `print_char.c`
+- `print_percent.c`
+- `write_char.c`
+- `main.h`
+
+I focused on:
 
 - Dynamic memory allocation.
 - Pointer ownership.
 - Memory leaks.
 - NULL pointer handling.
 - Variadic argument cleanup.
+- Stack memory usage.
 
-I mainly reviewed the `_printf` function and the helper functions related to printing strings and numbers.
+## 3. AI Review Approach
 
-## 3. Code Review Findings
+I used AI as a learning and code review assistant to help me understand the memory-related parts of the project.
 
-### 3.1 Dynamic Memory Allocation
+The main review request can be summarized as follows:
 
-During my review, I checked whether the functions use `malloc`, `calloc`, or `realloc`.
+"Review this C printf project with a focus on memory management and ownership. Check how pointers are used, whether dynamic memory is allocated or released, how NULL strings are handled, and whether va_list is properly cleaned up. Explain any possible memory-related problems and support the findings with the source code."
 
-In the code I reviewed, I did not find dynamic memory allocation.
+I used the AI explanations as a starting point, then compared the findings with the actual source code.
 
-This means that these functions do not create new memory blocks on the heap that need to be released using `free()`.
+## 4. Code Review Findings
 
-**My conclusion:** I did not identify a memory leak caused by dynamic allocation in the reviewed code.
+### 4.1 Dynamic Memory Allocation
 
-### 3.2 Pointer Ownership in `print_string`
+I searched the reviewed source files for dynamic memory allocation functions such as:
 
-I reviewed how the `print_string` function handles string pointers.
+- `malloc()`
+- `calloc()`
+- `realloc()`
+- `free()`
 
-The function gets a string using `va_arg()` and reads its characters one by one.
+I did not find calls to these functions in the reviewed implementation.
 
-It also uses `s++` to move to the next character.
+The project writes characters directly to standard output using `write()`. It does not need to create a separate dynamically allocated output buffer.
 
-I learned that moving the pointer does not mean that the function owns or frees the memory.
+**My conclusion:** I did not identify dynamic heap allocation in the reviewed source files. Therefore, I did not find a heap memory leak caused by an allocation in these files.
 
-The function only reads and prints the string. It does not modify or release the original string memory.
+### 4.2 Pointer Ownership in `print_string()`
 
-**My conclusion:** The function does not take ownership of the string. It only uses the pointer to access the data.
+In `print_string.c`, the function receives a string through `va_arg()`:
 
-### 3.3 Handling NULL Strings
+`char *s = va_arg(*args, char *);`
 
-I also reviewed how the function handles a NULL string pointer.
+The function reads the characters one by one and uses `s++` to move to the next character.
 
-When the string pointer is NULL, the function replaces it with the string literal `"(null)"`.
+I learned that moving a pointer does not mean that the function owns or frees the memory.
+
+The function does not call `free()` or modify the original string contents. It only reads and prints the characters.
+
+**My conclusion:** The function uses the string pointer without taking ownership of the memory.
+
+### 4.3 Handling NULL Strings
+
+In `print_string.c`, the function checks whether the received string pointer is NULL:
+
+`if (s == NULL)`
+
+If it is NULL, the function assigns the string literal `"(null)"` to the pointer.
 
 This prevents the function from trying to read characters through a NULL pointer.
 
-**My conclusion:** This is a useful way to handle NULL string arguments and avoid accessing invalid memory in this situation.
+The string literal is not dynamically allocated by this function and must not be released using `free()`.
 
-### 3.4 Variadic Argument Cleanup
+**My conclusion:** The NULL check is a useful protection against dereferencing a NULL string pointer.
 
-The `_printf` function uses `va_list` to access variable arguments.
+### 4.4 Variadic Argument Cleanup
 
-It calls `va_start()` to initialize the argument list and `va_end()` when it finishes using it.
+The `_printf()` function uses `va_list` to access variable arguments.
 
-I learned that `va_end()` is not the same as `free()`.
+It calls `va_start()` before processing the arguments and uses `va_end()` when it finishes.
 
-`va_end()` is used to finish working with a variadic argument list. It does not release dynamically allocated memory.
+I checked the error paths after `va_start()` as well.
 
-**My conclusion:** These functions have different purposes, and they should not be confused.
+In `_printf.c`, `va_end()` is called before returning when:
+- A character cannot be written.
+- The format string ends with an incomplete `%`.
+- A printing function reports an error.
 
-### 3.5 Memory Usage in Integer Printing
+It is also called before the normal return.
 
-I also considered how integer values are printed.
+I learned that `va_end()` and `free()` have different purposes.
 
-The integer printing function uses normal function calls and recursion to process digits.
+`va_end()` finishes using a variadic argument list. It does not release heap memory.
 
-Recursion uses the program's call stack, but it does not automatically mean that dynamic memory is being allocated.
+**My conclusion:** The reviewed `_printf()` function handles the variadic argument cleanup on its normal and error return paths.
 
-**My conclusion:** I did not identify dynamic memory allocation in this part of the code.
+### 4.5 Memory Usage in Integer Printing
 
-## 4. Evaluation of AI Review
+In `print_int.c`, the function uses a recursive helper called `print_unsigned_long()` to print the digits of an integer.
 
-AI helped me understand some C concepts, especially pointer ownership and the difference between `va_end()` and `free()`.
+Recursion uses function calls and local variables on the call stack.
 
-However, I did not accept every explanation without checking it.
+It does not automatically mean that dynamic heap memory is allocated.
 
-For example, AI explained that using `s++` does not free or delete the original string. After reviewing the code, I agreed because the pointer is only moved to read the next character.
+I also noticed that the implementation converts the integer to `long` before handling its sign. This helps it handle negative integer values, including the minimum `int` value, without directly negating that value as an `int`.
 
-I also learned that receiving a pointer does not automatically mean that a function owns the memory it points to.
+**My conclusion:** I did not identify dynamic heap allocation in the integer printing functions.
 
-This helped me understand the difference between using memory and managing its lifetime.
+### 4.6 Character Output and Temporary Memory
 
-## 5. Limitations of AI Review
+In `write_char.c`, the function receives a character and passes its address to `write()`:
 
-AI was helpful, but I learned that its answers should always be checked against the actual source code.
+`write(1, &c, 1);`
 
-A static code review cannot prove that a program has no memory problems in every possible situation.
+The variable `c` is a local variable. Its address is used for the write operation while the function is executing.
 
-It is also important to understand the code instead of relying only on AI explanations.
+The function does not allocate heap memory or transfer ownership of this variable to another function.
 
-For this reason, I checked the relevant code and evaluated the explanations based on my understanding of C.
-
-## 6. Conclusion
-
-This review helped me improve my understanding of memory management in C.
-
-I learned that pointers can be used to access data without owning or freeing it.
-
-I also understood that `va_end()` and `free()` have different purposes, and that recursion does not necessarily involve dynamic memory allocation.
-
-Overall, AI was useful as a learning and code review assistant, but its feedback still needed to be checked against the actual code.
+**My conclusion:** This is a simple use of local stack memory, not dynamic memory
